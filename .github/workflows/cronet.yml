@@ -6,27 +6,40 @@ on:
     - cron: 0 1 * * 1
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: ${{ github.repository == 'gedoor/legado' }}
+    if: ${{ github.repository == 'LM-Firefly/YueDu-MD3' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with:
           submodules: true
 
       - name: Check Cronet Updates
         run: source .github/scripts/cronet.sh
 
-      - name: Set up JDK 17
+      - name: Set up JDK 24
         if: ${{ env.cronet == 'ok' }}
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: 17
+          java-version: 24
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         if: ${{ env.cronet == 'ok' }}
+
+      - name: Prepare pinned UI forks
+        if: ${{ env.cronet == 'ok' }}
+        uses: ./.github/actions/prepare-ui-forks
+
+      # 与 verify.yml / auto-release.yml 同一处理：settings.gradle 的 aliyun 镜像在 GitHub runner 上 502
+      - name: Remove Aliyun mirrors (unreliable in CI)
+        if: ${{ env.cronet == 'ok' }}
+        run: sed -i '/maven.aliyun.com/d' settings.gradle
 
       - name: Download Cronet
         if: ${{ env.cronet == 'ok' }}
@@ -34,12 +47,21 @@ jobs:
           chmod +x gradlew
           ./gradlew app:downloadCronet
 
+      # 版本升级可能拆分 jar 或变更 proguard cfg，构建门禁确保不产出无法打包的 PR 双产品（appCore/appComic）都要能打包，
+      # 任一失败即拦截必须拆成两次串行 Gradle 调用：Gradle 9.9 会并行执行同一项目内互不依赖的任务，单次调用时两变体的 KSP 与 Kotlin 编译同时压进同一个 4g Kotlin daemon，
+      # Kotlin 2.4.21 + Compose 1.14 下会触发后端 OOM（GC overhead limit exceeded，见 run 46896994981）。与 auto-release/verify 的"每产品一次构建"保持一致。
+      - name: Verify release build with the new Cronet
+        if: ${{ env.cronet == 'ok' }}
+        run: |
+          ./gradlew assembleAppCoreRelease --no-configuration-cache --no-daemon
+          ./gradlew assembleAppComicRelease --no-configuration-cache --no-daemon
+
       - name: Create Pull Request
         if: ${{ env.cronet == 'ok' }}
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         continue-on-error: true
         with:
-          token: ${{ secrets.ACTIONS_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           title: ${{ env.PR_TITLE }}
           commit-message: |
             ${{ env.PR_TITLE }}
@@ -48,7 +70,7 @@ jobs:
           branch: cronet
           delete-branch: true
           add-paths: |
-            *cronet*jar
+            app/cronetlib/
             *cronet.json
             *updateLog.md
             *gradle.properties
