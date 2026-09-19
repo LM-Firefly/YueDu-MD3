@@ -1,0 +1,56 @@
+name: Dependency Submission
+
+# GitHub 托管的“自动依赖项提交 (Gradle)”是 dynamic workflow，检出时不初始化子模块，必然撞上 settings.gradle 的 miuix 守卫而失败。
+# 这里改用官方 gradle/actions 提交，先初始化子模块并构建 pinned UI fork 产物，与 verify / auto-release 的构建环境一致。
+# 启用本工作流后需在仓库 Settings → Advanced Security → Dependency graph 把 “Automatic dependency submission”（Gradle）设为 Disabled，避免动态工作流继续报红。
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'settings.gradle'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - '**/*.gradle'
+      - '**/*.gradle.kts'
+      - '.gitmodules'
+      - 'modules/**'
+      - 'scripts/prepare-ui-forks.py'
+      - '.github/actions/prepare-ui-forks/**'
+      - '.github/workflows/dependency-submission.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-submission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit Gradle dependency graph
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare pinned UI forks
+        uses: ./.github/actions/prepare-ui-forks
+
+      # 与 verify/auto-release 一致：aliyun 镜像在 GitHub runner 上会 502
+      - name: Remove Aliyun mirrors (unreliable in CI)
+        run: sed -i '/maven.aliyun.com/d' settings.gradle
+
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@v6
