@@ -250,7 +250,8 @@ object SettingsSearchCatalog {
         SettingsSearchItem("private.private_background_grace_title", SettingsSearchPage.Private, R.string.private_background_grace_title, groupIndex = 1, groupTitleRes = R.string.private_verify_timing_title, descriptionRes = R.string.private_background_grace_summary, parentId = "private.private_unlock_scope_title"),
         SettingsSearchItem("private.notification_permission", SettingsSearchPage.Private, R.string.notification_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.notification_permission_rationale),
         SettingsSearchItem("private.background_permission", SettingsSearchPage.Private, R.string.background_permission, groupIndex = 2, groupTitleRes = R.string.private_permission_title),
-        SettingsSearchItem("private.firebase_enable_title", SettingsSearchPage.Private, R.string.firebase_enable_title, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.firebase_enable_summary),
+        // Firebase 已移除（下游 fork），对应字符串已注释，目录项同步停用
+        // SettingsSearchItem("private.firebase_enable_title", SettingsSearchPage.Private, R.string.firebase_enable_title, groupIndex = 2, groupTitleRes = R.string.private_permission_title, descriptionRes = R.string.firebase_enable_summary),
         SettingsSearchItem("lab.lab_enabled_title", SettingsSearchPage.Lab, R.string.lab_enabled_title, groupIndex = 0, descriptionRes = R.string.lab_enabled_summary),
         SettingsSearchItem("lab.lab_page_estimate_diagnostics_title", SettingsSearchPage.Lab, R.string.lab_page_estimate_diagnostics_title, groupIndex = 0, groupTitleRes = R.string.lab_diagnostics),
         SettingsSearchItem("summary.ai_custom_prompt", SettingsSearchPage.AiSummary, R.string.ai_custom_prompt, groupIndex = 0, groupTitleRes = R.string.ai_prompt_setting, descriptionRes = R.string.ai_custom_prompt_desc),

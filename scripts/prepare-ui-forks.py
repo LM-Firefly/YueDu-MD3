@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""生成当前项目专用的 Maven 依赖并校验所有 UI fork 来源；需要 Python 3.11+ 和 JDK 21。"""
+"""生成当前项目专用的 Maven 依赖并校验所有 UI fork 来源；需要 Python 3.11+。
+
+fork 构建的 JDK 21 由根工程 Gradle toolchain（foojay-resolver）动态供给：开发机只需
+一个能运行 Gradle 9 的 JVM，脚本会在它不是 21 时把 toolchain JDK 作为 fork 构建的
+启动 JVM 传入，不再要求手动切换 JAVA_HOME。
+"""
 
 import argparse
 import os
@@ -49,6 +54,47 @@ def android_environment() -> dict[str, str]:
     environment["ANDROID_SDK_ROOT"] = str(directory)
     print(f"Android SDK: {directory}", flush=True)
     return environment
+
+
+def java_major(environment: dict[str, str]) -> int:
+    """探测将要运行 wrapper 的 JVM 主版本（JAVA_HOME 优先，其次 PATH）。"""
+    java_home = environment.get("JAVA_HOME")
+    executable = (
+        str(Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java"))
+        if java_home
+        else "java"
+    )
+    result = subprocess.run([executable, "-version"], capture_output=True, text=True)
+    output = (result.stderr or "") + (result.stdout or "")
+    match = re.search(r'version "([^"]+)"', output)
+    if not match:
+        raise RuntimeError(f"无法解析 Java 版本: {output.strip()}")
+    parts = match[1].split(".")
+    # 老式 1.8.0_x 的主版本在第二段
+    return int(parts[1]) if parts[0] == "1" else int(parts[0])
+
+
+def toolchain_java_home(environment: dict[str, str]) -> str:
+    """经根工程 toolchain（foojay-resolver）动态取 JDK 21 安装路径。"""
+    wrapper = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
+    command = ([str(wrapper)] if os.name == "nt" else ["bash", str(wrapper)]) + [
+        "-q",
+        "printToolchainJavaHome",
+        "--console=plain",
+    ]
+    result = subprocess.run(
+        command, cwd=ROOT, env=environment, capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            "解析 toolchain JDK 21 失败（foojay 需要联网，或本机已装 JDK 21 供其自动探测）:\n"
+            + (result.stderr or result.stdout)[-2000:]
+        )
+    for line in reversed(result.stdout.splitlines()):
+        candidate = line.strip()
+        if candidate and Path(candidate).is_dir():
+            return candidate
+    raise RuntimeError(f"printToolchainJavaHome 未输出 JDK 路径: {result.stdout!r}")
 
 
 def validate_fork(name: str, versions: dict[str, str], *, strict_suffix: bool) -> str:
@@ -114,8 +160,22 @@ def prepare(check_only: bool) -> None:
     if check_only:
         return
     environment = android_environment()
+    ambient_major = java_major(environment)
+    # fork 自带 gradle-daemon-jvm.properties（如 coui）时 daemon JVM 由其自管；
+    # 其余 fork 的启动 JVM 统一钉在 toolchain JDK 21（文档口径），与开发机 JAVA_HOME 解耦，
+    # 同一提交在不同开发机上产出同一份依赖。
+    forced_java_home: str | None = None
     for directory, command, group, artifacts, version in commands:
-        subprocess.run(command, cwd=directory, env=environment, check=True)
+        final_command = list(command)
+        if (
+            not (directory / "gradle" / "gradle-daemon-jvm.properties").is_file()
+            and ambient_major != 21
+        ):
+            if forced_java_home is None:
+                forced_java_home = toolchain_java_home(environment)
+                print(f"fork 构建启动 JVM（toolchain 21）: {forced_java_home}", flush=True)
+            final_command.append(f"-Dorg.gradle.java.home={forced_java_home}")
+        subprocess.run(final_command, cwd=directory, env=environment, check=True)
         # 同时检查元数据，防止只复制 AAR 后遗漏传递依赖。
         for artifact in artifacts:
             base = REPOSITORY / group.replace(".", "/") / artifact / version

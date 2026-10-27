@@ -190,27 +190,63 @@ abstract class VerifyConfigArchitectureTask : DefaultTask() {
 
 buildscript {
     extra.apply {
-        set("compile_sdk_version", 36)
+        set("compile_sdk_version", 37)
         set("build_tool_version", "34.0.0")
     }
 }
 
 plugins {
+    // printToolchainJavaHome 用它取 toolchain（foojay-resolver 动态供给 JDK 21）
+    `java-base`
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.parcelize) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
-    alias(libs.plugins.google.services) apply false
+//    alias(libs.plugins.google.services) apply false
     alias(libs.plugins.room) apply false
     alias(libs.plugins.download) apply false
     alias(libs.plugins.android.test) apply false
     alias(libs.plugins.baselineprofile) apply false
+    alias(libs.plugins.version.catalog.update)
 }
 
-tasks.register<Delete>("clean") {
+// 依赖维护：./gradlew versionCatalogUpdate 更新 gradle/libs.versions.toml；
+// --check 只报告不写盘（可入 CI），--interactive 生成 libs.versions.updates.toml 人工筛选，
+// 再用 versionCatalogApplyUpdates 应用。版本策略集中在下面 pin 块。
+versionCatalogUpdate {
+    // 保留目录现有手工分组与条目顺序，不按 key 全量重排（需要规范化排序时改回 true）
+    sortByKey.set(false)
+    pin {
+        // AGENTS.md：jsoup 不得升到 1.16.2 以上（jsoup#2017 破坏 AnalyzeByJSoup.kt / JsoupXpath）
+        versions.add("jsoup")
+        // AGENTS.md：Hutool 固定 5.8.22（书源 JS 运行时加密库，勿升级）
+        versions.add("hutool")
+        // toml 中 #noinspection GradleDependency 的既有冻结意图（插件只识别
+        // noinspection NewerVersionAvailable / UnusedVersionCatalogEntry，故在此显式声明）
+        versions.add("recyclerview")
+        versions.add("uiViewbinding")
+    }
+}
+
+// java-base（lifecycle-base）已注册 clean，这里只补充删除根构建目录
+tasks.named<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
+}
+
+// 供 scripts/prepare-ui-forks.py 动态取 JDK 21：toolchain 由 foojay-resolver（settings.gradle）
+// 供给，fork 构建的启动 JVM 与开发机 JAVA_HOME 解耦（mochi 的 Gradle 8.x 要求启动 JVM ≤24，
+// toolchain 机制管不到 Gradle 自己的启动 JVM，只能由脚本显式传入）。
+tasks.register("printToolchainJavaHome") {
+    group = "help"
+    description = "输出 toolchain JDK 21 的安装路径，供脚本作为 fork 构建的启动 JVM"
+    val launcher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    doLast {
+        println(launcher.get().metadata.installationPath.asFile.absolutePath)
+    }
 }
 
 val verifyConfigArchitecture = tasks.register<VerifyConfigArchitectureTask>(
