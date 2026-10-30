@@ -10,6 +10,10 @@ on:
       - '**/modules/web/**'
   workflow_dispatch:
 
+env:
+  UPSTREAM_REPOSITORY: LM-Firefly/YueDu-MD3
+# git-auto-commit-action 要往 main 提交 app/src/main/assets/web/vue/**，需要写权限；
+# 缺这段时 GITHUB_TOKEN 默认只读，push changes 会 403（与 auto-release.yml 的写法一致）。
 permissions:
   contents: read
 
@@ -20,18 +24,19 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         name: Install pnpm
         id: pnpm-install
         with:
-          version: 9
+          # 必须与本地/lockfile 一致的 pnpm 12：modules/web/pnpm-workspace.yaml 只含 allowBuilds、省略 packages（pnpm 11.23+/12 允许），pnpm 9 会报 "packages field missing or empty"。
+          version: 12
           run_install: false
 
       - name: Get pnpm store directory
@@ -40,7 +45,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         name: Setup pnpm cache
         with:
           path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -53,3 +58,12 @@ jobs:
         run: |
           pnpm i
           pnpm build
+          version="v$(date -d "8 hour" -u +3.%y.%m%d%H)"
+          echo "APP_VER=$version" >> $GITHUB_ENV
+
+      - name: push changes
+        if: ${{ github.event_name != 'pull_request' && github.repository == env.UPSTREAM_REPOSITORY }}
+        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        with:
+          commit_message: Bump web ${{ env.APP_VER}}
+          file_pattern: app/src/main/assets/web/vue/
