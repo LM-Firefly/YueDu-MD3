@@ -561,6 +561,9 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(vararg book: Book)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    fun insertNewLocalBook(book: Book)
+
     @Update
     fun update(vararg book: Book)
 
@@ -932,6 +935,9 @@ interface BookDao {
     // 私密判定取并集：books.isPrivate = 1（单本标记）∪ 所属私密分组。
     // 分组那一半由 PRIVATE_GROUP_MASK 在内存侧按位与得出，避免改动上面十几处投影。
 
+    @Query("SELECT bookUrl FROM books WHERE isPrivate = 1 OR (`group` & $PRIVATE_GROUP_MASK) <> 0")
+    fun flowPrivacyProtectedBookUrls(): Flow<List<String>>
+
     @Query("SELECT bookUrl FROM books WHERE isPrivate = 1")
     @Transaction
     fun flowPrivateBookUrls(): Flow<List<String>>
@@ -953,6 +959,9 @@ interface BookDao {
         """
     )
     fun privateFacts(bookUrl: String): PrivateBookFacts
+
+    @Query("SELECT COALESCE((SELECT `group` FROM books WHERE bookUrl = :bookUrl), 0) & $PRIVATE_GROUP_MASK")
+    fun privateGroupsForBook(bookUrl: String): Long
 
     @Query("UPDATE books SET isPrivate = :isPrivate WHERE bookUrl IN (:bookUrls)")
     suspend fun setBooksPrivate(bookUrls: Set<String>, isPrivate: Boolean)
