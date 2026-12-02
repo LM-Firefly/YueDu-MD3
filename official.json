@@ -8,82 +8,82 @@
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/mapping-comic.txt",
       "content_type": "text/plain",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210232,
+      "id": 823422822,
       "name": "mapping-comic.txt",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210232"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422822"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/mapping-core.txt",
       "content_type": "text/plain",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210233,
+      "id": 823422820,
       "name": "mapping-core.txt",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210233"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422820"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-comic-arm64-v8a.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210234,
+      "id": 823422819,
       "name": "YueDu.MD3-3.26.33-comic-arm64-v8a.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210234"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422819"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-comic-armeabi-v7a.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210229,
+      "id": 823422825,
       "name": "YueDu.MD3-3.26.33-comic-armeabi-v7a.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210229"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422825"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-comic-universal.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210239,
+      "id": 823422829,
       "name": "YueDu.MD3-3.26.33-comic-universal.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210239"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422829"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-core-arm64-v8a.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210228,
+      "id": 823422830,
       "name": "YueDu.MD3-3.26.33-core-arm64-v8a.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210228"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422830"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-core-armeabi-v7a.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210226,
+      "id": 823422827,
       "name": "YueDu.MD3-3.26.33-core-armeabi-v7a.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210226"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422827"
     },
     {
       "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.33/YueDu.MD3-3.26.33-core-universal.apk",
       "content_type": "application/vnd.android.package-archive",
-      "created_at": "2026-12-02T16:58:30Z",
+      "created_at": "2026-12-02T17:58:55Z",
       "download_count": 0,
-      "id": 823210227,
+      "id": 823422818,
       "name": "YueDu.MD3-3.26.33-core-universal.apk",
       "state": "uploaded",
-      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823210227"
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/823422818"
     }
   ]
 }
