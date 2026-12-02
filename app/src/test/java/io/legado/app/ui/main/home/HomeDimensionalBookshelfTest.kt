@@ -666,10 +666,11 @@ class HomeDimensionalBookshelfTest {
         compose.mainClock.autoAdvance = false
         try {
             shelf.performTouchInput {
-                swipeWithVelocity(
+                // Compose 1.14 的 PlatformVelocityPathFinder 在 Robolectric 的 VelocityTracker 阴影实现下无法为 780px/s 生成可行路径；线性 swipe 在 41ms 内走完 32px，抬手速度同样是 ~780px/s。
+                swipe(
                     start = center + Offset(16f, 0f),
                     end = center - Offset(16f, 0f),
-                    endVelocity = 780f,
+                    durationMillis = 41,
                 )
             }
             compose.mainClock.advanceTimeBy(96)
