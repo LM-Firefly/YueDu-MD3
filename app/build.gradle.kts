@@ -258,6 +258,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.documentfile)
     implementation(libs.material)
     implementation(libs.flexbox)
     implementation(libs.gson)
@@ -355,7 +356,6 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.constraintlayout.compose)
-    implementation(libs.androidx.compose.ui.viewbinding)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     // 显式保持 navigationevent 1.2 系列，保留已分离输入的预测式返回崩溃修复。
