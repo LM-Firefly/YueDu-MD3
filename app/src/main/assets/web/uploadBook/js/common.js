@@ -116,9 +116,9 @@ function fileQueuedPC(file, type)
 
 		var i = $('#drag [data-status=init]').eq(0).index('#drag [data-js=item]');
 
-		$('#drag [data-js=item]').eq(i).children().eq(0).find('span').html(i+1);
-		$('#drag [data-js=item]').eq(i).children().eq(1).find('span').html(name);
-		$('#drag [data-js=item]').eq(i).children().eq(2).find('span').html(size);
+		$('#drag [data-js=item]').eq(i).children().eq(0).find('span').text(i+1);
+		$('#drag [data-js=item]').eq(i).children().eq(1).find('span').text(name);
+		$('#drag [data-js=item]').eq(i).children().eq(2).find('span').text(size);
 		$('#drag [data-js=item]').eq(i).children().eq(3).find('span i').addClass('red').html('0%');
 		$('#drag [data-js=item]').eq(i).attr('data-status', 'ed');
 
