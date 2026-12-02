@@ -9,6 +9,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.text.Html
 import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
@@ -517,9 +518,11 @@ class BottomWebViewDialog() : BottomSheetDialogFragment(R.layout.dialog_web_view
                 }
             }.onFailure {
                 activity?.runOnUiThread {
+                    // 异常信息可能携带远端页面内容，插入本地错误页前必须转义。
+                    val errorText = it.localizedMessage ?: it.javaClass.simpleName
                     currentWebView.loadDataWithBaseURL(
                         url,
-                        "<html><body style='color:red;'>加载失败：${it.localizedMessage}</body></html>",
+                        "<html><body style='color:red;'>加载失败：${Html.escapeHtml(errorText)}</body></html>",
                         "text/html",
                         "utf-8",
                         url
