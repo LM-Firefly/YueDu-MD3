@@ -211,9 +211,10 @@ jobs:
           node-version: 22
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
-          version: 9
+          # 必须与 web.yml 一致：modules/web/pnpm-workspace.yaml 只含 allowBuilds、省略 packages（pnpm 11.23+/12 允许），pnpm 9 会报 "packages field missing or empty"。
+          version: 12
           run_install: false
 
       - name: Get pnpm store directory
