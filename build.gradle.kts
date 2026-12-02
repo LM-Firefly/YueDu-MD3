@@ -196,7 +196,7 @@ buildscript {
     dependencies {
         constraints {
             // Dependabot 告警对构建脚本类路径（AGP/KSP/bundletool 等）的传递依赖做补丁升级，不涉及随 APK 发布的运行时依赖
-            add("classpath", "com.google.guava:guava:33.7.2-jre") // GHSA-xxph-c9ww-hj94
+            add("classpath", "com.google.guava:guava:33.8.0-android") // GHSA-xxph-c9ww-hj94
             add("classpath", "org.apache.commons:commons-lang3:3.18.0") // CVE-2025-48924
             add("classpath", "org.bitbucket.b_c:jose4j:0.9.6") // CVE-2024-29371
             add("classpath", "org.jdom:jdom2:2.0.6.1") // CVE-2021-33813

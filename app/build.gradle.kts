@@ -237,7 +237,7 @@ ksp {
 dependencies {
     constraints {
         // media3 传递的 guava 低于修复版本（GHSA-xxph-c9ww-hj94）
-        implementation("com.google.guava:guava:33.7.2-android")
+        implementation("com.google.guava:guava:33.8.0-android")
     }
     implementation(libs.androidx.profileinstaller)
     "baselineProfile"(project(":baselineprofile"))
