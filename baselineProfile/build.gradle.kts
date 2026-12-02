@@ -45,7 +45,7 @@ baselineProfile {
 dependencies {
     constraints {
         // benchmark 1.5.0 传递 wire-runtime 6.4.0（GHSA-9rm7-3qhh-h2mc），仅采集工具链使用，不随 APK 发布；补丁升级到 6.4.5
-        implementation("com.squareup.wire:wire-runtime:6.4.5")
+        implementation("com.squareup.wire:wire-runtime:7.2.2")
     }
     implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.androidx.espresso.core)
