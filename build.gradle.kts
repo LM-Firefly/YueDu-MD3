@@ -226,7 +226,6 @@ versionCatalogUpdate {
         // toml 中 #noinspection GradleDependency 的既有冻结意图（插件只识别
         // noinspection NewerVersionAvailable / UnusedVersionCatalogEntry，故在此显式声明）
         versions.add("recyclerview")
-        versions.add("uiViewbinding")
     }
 }
 

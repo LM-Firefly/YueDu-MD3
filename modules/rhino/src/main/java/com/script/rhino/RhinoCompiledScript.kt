@@ -89,7 +89,7 @@ internal class RhinoCompiledScript(
     override suspend fun evalSuspend(scope: Scriptable): Any? {
         val cx = enterRhinoContext()
         var ret: Any?
-        withContext(VMBridgeReflect.contextLocal.asContextElement()) {
+        withContext(RhinoContextLocal.contextLocal.asContextElement()) {
             cx.allowScriptRun = true
             cx.recursiveCount++
             try {
