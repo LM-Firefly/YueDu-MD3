@@ -831,7 +831,7 @@ class AnalyzeUrl(
                 if (node is Name && node.identifier == "page" && node.definingScope == null) {
                     val parent = node.parent
                     val isProperty = (parent is PropertyGet && parent.property === node) ||
-                        (parent is ObjectProperty && parent.left === node)
+                        (parent is ObjectProperty && parent.key === node)
                     if (!isProperty) found = true
                 }
                 !found
