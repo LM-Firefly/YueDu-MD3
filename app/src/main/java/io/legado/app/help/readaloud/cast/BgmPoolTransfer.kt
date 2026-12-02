@@ -269,6 +269,8 @@ object BgmPoolTransfer {
     /** 解包 + 读清单 + 校验格式：坏包一律抛 [IllegalArgumentException]，界面按「不是本软件导出的」提示。 */
     private fun extractAndReadManifest(input: InputStream, root: File): Manifest {
         root.mkdirs()
+        // Windows 上 '\' 也算分隔符，canonicalFile 按本机语义解析，与下面 resolveAudioEntry 同一套防护。
+        val canonicalRoot = root.canonicalFile
         var entryCount = 0
         var totalBytes = 0L
         ZipInputStream(BufferedInputStream(input)).use { zip ->
@@ -277,12 +279,17 @@ object BgmPoolTransfer {
                 entryCount++
                 require(entryCount <= MAX_ENTRY_COUNT) { "bad package: too many entries" }
                 val name = entry.name
-                // 只收清单和 audio/ 下面的东西；带空段、`.` 或 `..` 的相对路径一律丢掉（防越界写文件）
+                // 只收清单和 audio/ 下面的东西；绝对路径、反斜杠、带空段、`.` 或 `..` 的相对路径一律丢掉（防越界写文件）
                 val accepted = !entry.isDirectory &&
                     (name == MANIFEST_NAME || name.startsWith("$AUDIO_DIR/")) &&
+                    !name.startsWith("/") && '\\' !in name &&
                     name.split('/').none { it.isBlank() || it == "." || it == ".." }
                 if (accepted) {
-                    val target = File(root, name).apply { parentFile?.mkdirs() }
+                    val target = File(canonicalRoot, name).canonicalFile
+                    require(target.path.startsWith(canonicalRoot.path + File.separator)) {
+                        "bad package: path escape"
+                    }
+                    target.parentFile?.mkdirs()
                     FileOutputStream(target).use { out ->
                         totalBytes += zip.copyTo(out)
                     }
