@@ -45,7 +45,7 @@ object VoiceAudition {
                     text = text,
                     output = output,
                     speechRate = config.speechRate ?: globalSpeechRate(),
-                    pitch = config.pitch ?: 1f,
+                    pitch = config.pitch,
                 )
             }
 

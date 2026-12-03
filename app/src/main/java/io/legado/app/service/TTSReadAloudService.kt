@@ -235,10 +235,10 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
                 initTts(requiredEngine)
                 return
             }
-            // 之前下发过角色语速、这一句起要跟随系统：引擎默认速率拿不回来，
+            // 之前下发过角色语速/音高、这一句起要跟随系统或回默认：引擎默认值拿不回来，
             // 只能重建引擎恢复，宁可在这个边界留一次可闻空档
-            if (needsEngineRateReset(nowSpeak, route)) {
-                AppLog.put("跟随系统语速，重建 TTS 引擎以清除残留的角色语速覆盖")
+            if (needsEngineReset(nowSpeak, route)) {
+                AppLog.put("重建 TTS 引擎以清除残留的角色语速/音高覆盖")
                 clearTTS()
                 playAfterTtsInit = true
                 initTts()
@@ -247,6 +247,12 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
             // 换音色与改语速挪到 speakJob 里：那里先等引擎把上一句缓冲的音频放完，
             // 否则这两次调用打在还在播的那一句上，听着就是突然加速然后跳下一句
             nextRoute = route
+        } else if (appliedPitch != -1f) {
+            // 无角色路径要引擎默认音高，上一章的角色音高可能还挂着：显式值拿不回来，只能重建引擎清掉
+            clearTTS()
+            playAfterTtsInit = true
+            initTts()
+            return
         }
         if (!ttsInitFinish) {
             playAfterTtsInit = true
@@ -564,7 +570,7 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
             voiceName = voice.speakerId,
             // null = 跟随系统（未显式覆盖引擎语速），与 appliedSpeechRate 的 -1f 哨兵对齐
             rate = rate ?: -1f,
-            pitch = pitch,
+            pitch = pitch ?: -1f,
         )
     }
 
@@ -702,7 +708,7 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
     }
 
     /** 这一句要的语速/音高：角色自带预设优先，其余落到全局语速与变声器。 */
-    private fun presetForCue(index: Int, voice: ReadAloudVoice): Pair<Float?, Float> {
+    private fun presetForCue(index: Int, voice: ReadAloudVoice): Pair<Float?, Float?> {
         val config = runCatching {
             GSON.fromJson(voice.traitsJson, SystemTtsVoiceConfig::class.java)
         }.getOrNull() ?: SystemTtsVoiceConfig()
@@ -718,10 +724,10 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
         ).let { it.rate to it.pitch }
     }
 
-    /** 这一句要「不下发语速」（跟随系统），但引擎上还挂着之前下发的语速 → 只能重建引擎恢复默认。 */
-    private fun needsEngineRateReset(index: Int, voice: ReadAloudVoice): Boolean {
-        val (rate, _) = presetForCue(index, voice)
-        return rate == null && appliedSpeechRate != -1f
+    /** 这一句要「不下发语速/音高」，但引擎上还挂着之前下发的值 → 只能重建引擎恢复默认。 */
+    private fun needsEngineReset(index: Int, voice: ReadAloudVoice): Boolean {
+        val (rate, pitch) = presetForCue(index, voice)
+        return (rate == null && appliedSpeechRate != -1f) || (pitch == null && appliedPitch != -1f)
     }
 
     private fun applyPreset(voice: ReadAloudVoice) {
@@ -742,12 +748,12 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
             AppLog.put("跟随系统语速时变声器「${effect.name}」的速度档不生效，只有音高生效")
         }
         // 同一角色的连续两句算出的是同一个值，就别再发两次 binder 调用堆在切换边界上；
-        // rate 为 null 表示跟随系统，绝不能显式下发，否则会覆盖引擎的系统语速默认值
+        // rate/pitch 为 null = 不下发，绝不能显式兜底 1f，否则会覆盖引擎的系统默认值
         if (rate != null && rate != appliedSpeechRate) {
             appliedSpeechRate = rate
             tts.setSpeechRate(rate)
         }
-        if (pitch != appliedPitch) {
+        if (pitch != null && pitch != appliedPitch) {
             appliedPitch = pitch
             tts.setPitch(pitch)
         }
@@ -758,16 +764,13 @@ class TTSReadAloudService : BaseReadAloudService(), KoinComponent {
         // 跟随系统时不调用 setSpeechRate：引擎默认速率就是系统设置里的 TTS 语速，
         // 显式下发 1f 会把系统滑杆的设置覆盖掉。若之前下发过自定义语速，
         // 切换开关会经 upSpeechRate(reset=true) 重建引擎来恢复默认。
+        // 音高同理：这条路径没有角色/变声器覆盖，不再 setPitch(1f)。
         if (!ReadConfig.ttsFollowSys) {
             val rate = (speechRateSetting + 5) / 10f
             if (rate != appliedSpeechRate) {
                 appliedSpeechRate = rate
                 tts.setSpeechRate(rate)
             }
-        }
-        if (appliedPitch != 1f) {
-            appliedPitch = 1f
-            tts.setPitch(1f)
         }
     }
 
@@ -1141,15 +1144,16 @@ internal fun currentRangePosition(
  * TTS 回调只回传 utteranceId, 播放会话号必须编码进 id,
  * 否则旧会话(暂停/停止/换章后迟到)的回调无法与当前队列区分
  */
-/** 一句送进引擎前的语速/音高决策结果；[rate] 为 null 表示跟随系统，绝不能显式 setSpeechRate。 */
+/** 一句送进引擎前的语速/音高决策结果；null = 不下发，绝不能显式兜底 1f。 */
 internal data class CueSpeechPreset(
     val rate: Float?,
-    val pitch: Float,
+    val pitch: Float?,
 )
 
 /**
- * 这一句的语速/音高：角色显式配置优先，否则落到全局语速（跟随系统时为 null = 不下发）。
- * 纯函数：入参覆盖 followSys × 角色有无 speechRate × 变声器预设，组合语义见 CueSpeechPresetTest。
+ * 这一句的语速/音高：角色显式配置优先，否则落到全局语速与变声器。
+ * rate 为 null = 跟随系统语速；pitch 为 null = 无显式音高（没有全局档）。
+ * 纯函数：入参覆盖 followSys × 角色有无 speechRate/pitch × 变声器预设，组合语义见 CueSpeechPresetTest。
  */
 internal fun cueSpeechPreset(
     followSys: Boolean,
@@ -1162,9 +1166,15 @@ internal fun cueSpeechPreset(
     // 显式 setSpeechRate（哪怕 1f）会把它覆盖掉
     val globalRate = if (followSys) null else (speechRateSetting + 5) / 10f
     val baseRate = characterRate ?: globalRate
+    // 音高没有全局档：都没配就是 null = 不下发。变声器倍率只能乘在 1f 上，
+    // 所以只要倍率不是 1f 就只能下发绝对值，中性 1f 不得锁死默认音高。
+    val pitch = when {
+        characterPitch != null -> VoiceEffectAudio.pitchOf(effect, characterPitch)
+        else -> VoiceEffectAudio.pitchOf(effect).takeIf { it != 1f }
+    }
     return CueSpeechPreset(
         rate = baseRate?.let { VoiceEffectAudio.speedOf(effect, it) },
-        pitch = VoiceEffectAudio.pitchOf(effect, characterPitch ?: 1f),
+        pitch = pitch,
     )
 }
 

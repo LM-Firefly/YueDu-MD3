@@ -2,11 +2,12 @@ package io.legado.app.service
 
 import io.legado.app.data.entities.VoiceEffectPreset
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * 锁住「跟随系统 = 不下发引擎语速」这条语义：
- * 语速为 null 时绝不能兜底成 1f，否则引擎的系统默认速率会被显式覆盖掉。
+ * 锁住「无显式覆盖 = 不下发」这条语义：
+ * null 时绝不能兜底成 1f，否则引擎的系统默认值（语速/音高滑杆）会被显式覆盖掉。
  */
 class CueSpeechPresetTest {
 
@@ -35,7 +36,8 @@ class CueSpeechPresetTest {
         val result = preset(speechRateSetting = 8)
 
         assertEquals(1.3f, result.rate!!, 0.0001f)
-        assertEquals(1f, result.pitch, 0.0001f)
+        // 没有任何显式音高覆盖时不能下发：默认音高是系统「音高」滑杆，不是 1f
+        assertNull(result.pitch)
     }
 
     @Test
@@ -44,6 +46,30 @@ class CueSpeechPresetTest {
         val result = preset(followSys = true)
 
         assertEquals(null, result.rate)
+        assertNull(result.pitch)
+    }
+
+    @Test
+    fun noOverridePitchMustNotBeSent() {
+        // 音高没有全局档：角色和变声器都没配时，不管跟随系统开没开都是「不下发」
+        assertNull(preset(followSys = true).pitch)
+        assertNull(preset(followSys = false).pitch)
+    }
+
+    @Test
+    fun neutralEffectPitchMustNotPinDefault() {
+        // 变声器只有速度档时音高仍要不下发，不能因为 1f × 1f = 1f 就锁死中性音高
+        val result = preset(effect = effect(speed = 1.5f, pitch = 1f))
+
+        assertNull(result.pitch)
+    }
+
+    @Test
+    fun explicitCharacterPitchIsSentEvenWhenFollowingSystem() {
+        // 音色编辑器里显式填 1f 是覆盖值，和「留空不下发」不是一回事
+        val result = preset(followSys = true, characterPitch = 1f)
+
+        assertEquals(1f, result.pitch!!, 0.0001f)
     }
 
     @Test
@@ -70,7 +96,7 @@ class CueSpeechPresetTest {
 
         // 无基准语速可乘 → 速度档一起丢，音高层不受影响
         assertEquals(null, result.rate)
-        assertEquals(1.2f, result.pitch, 0.0001f)
+        assertEquals(1.2f, result.pitch!!, 0.0001f)
     }
 
     @Test
@@ -83,7 +109,7 @@ class CueSpeechPresetTest {
         )
 
         assertEquals(2f, result.rate!!, 0.0001f) // 1f × 2f，预设倍率封顶 MAX_SPEED = 2f
-        assertEquals(2f, result.pitch, 0.0001f)
+        assertEquals(2f, result.pitch!!, 0.0001f)
     }
 
     @Test
@@ -97,7 +123,7 @@ class CueSpeechPresetTest {
     fun characterPitchWinsOverDefault() {
         val result = preset(characterPitch = 0.8f, effect = effect(pitch = 1.5f))
 
-        assertEquals(1.2f, result.pitch, 0.0001f) // 0.8 × 1.5
+        assertEquals(1.2f, result.pitch!!, 0.0001f) // 0.8 × 1.5
     }
 
     @Test
