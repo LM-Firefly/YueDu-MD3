@@ -805,6 +805,7 @@ class CloudTtsViewModel(
                         ),
                         output = file,
                         speechRate = editor.speed.toFloatOrNull() ?: 1f,
+                        pitch = editor.pitch.takeIf { it.isNotBlank() }?.toFloatOrNull(),
                     )) { application.getString(R.string.system_tts_preview_failed) }
                 } else if (editor.engineType == ReadAloudVoice.ENGINE_HTTP) {
                     val original = voices.firstOrNull { it.id == editor.editingVoiceId }

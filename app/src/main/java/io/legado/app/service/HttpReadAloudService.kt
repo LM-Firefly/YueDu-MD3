@@ -796,7 +796,7 @@ class HttpReadAloudService : BaseReadAloudService(),
                 speakText,
                 output,
                 config.speechRate ?: 1f,
-                config.pitch ?: 1f,
+                config.pitch,
             )
         }
         if (synthesized) writeTextIndexEntry(fileName, speakText)
@@ -948,7 +948,7 @@ class HttpReadAloudService : BaseReadAloudService(),
                                             speakText,
                                             output,
                                             config.speechRate ?: 1f,
-                                            config.pitch ?: 1f,
+                                            config.pitch,
                                         )
                                     }
                                     if (!synthesized) {
@@ -1718,7 +1718,7 @@ class HttpReadAloudService : BaseReadAloudService(),
         val cueRoleType = cue?.roleType ?: SpeechRoleType.Unknown
         return when (routedVoice.engineType) {
             ReadAloudVoice.ENGINE_SYSTEM ->
-                "system:${routedVoice.id}:${routedVoice.revision}:${routedVoice.engineId}:${routedVoice.speakerId}"
+                "system-v$SYSTEM_SPEAK_KEY_VERSION:${routedVoice.id}:${routedVoice.revision}:${routedVoice.engineId}:${routedVoice.speakerId}"
 
             ReadAloudVoice.ENGINE_CLOUD ->
                 "cloud:${routedVoice.id}:${routedVoice.revision}:" +
@@ -2190,6 +2190,9 @@ internal fun httpReadAloudParagraphOffset(
 
 /** 源级语速默认值, 对应 1 倍速, 与全局语速共用 0..80 的刻度 */
 private const val DEFAULT_TTS_SPEED = 5
+
+/** 系统音色合成缓存代次：音高下发语义变化后 +1，让旧缓存（已烘焙 1f 音高）失效。 */
+private const val SYSTEM_SPEAK_KEY_VERSION = 2
 
 /**
  * 会话级效果（混响/带通）提前换句的量：这一层挂在**输出音频会话**上，设下去就作用在
