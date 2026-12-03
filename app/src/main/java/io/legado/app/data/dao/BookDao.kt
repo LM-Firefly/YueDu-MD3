@@ -936,6 +936,7 @@ interface BookDao {
     // 分组那一半由 PRIVATE_GROUP_MASK 在内存侧按位与得出，避免改动上面十几处投影。
 
     @Query("SELECT bookUrl FROM books WHERE isPrivate = 1 OR (`group` & $PRIVATE_GROUP_MASK) <> 0")
+    @Transaction
     fun flowPrivacyProtectedBookUrls(): Flow<List<String>>
 
     @Query("SELECT bookUrl FROM books WHERE isPrivate = 1")

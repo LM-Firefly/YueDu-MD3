@@ -667,8 +667,8 @@ class HomeDimensionalBookshelfTest {
         try {
             shelf.performTouchInput {
                 swipeWithVelocity(
-                    start = center + Offset(16f, 0f),
-                    end = center - Offset(16f, 0f),
+                    start = center + Offset(24f, 0f),
+                    end = center - Offset(24f, 0f),
                     endVelocity = 780f,
                 )
             }
