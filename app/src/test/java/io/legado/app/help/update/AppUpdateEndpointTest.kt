@@ -65,4 +65,19 @@ class AppUpdateEndpointTest {
             githubManifestUrl("owner/repo", "beta"),
         )
     }
+
+    @Test
+    fun `完整列表清单走同一组更新源`() {
+        val repo = "owner/repo"
+        val github = githubManifestUrl(repo, "releases")
+
+        assertEquals(
+            "https://raw.githubusercontent.com/owner/repo/update-manifests/releases.json",
+            github,
+        )
+        assertEquals(
+            listOf(github, UPDATE_MIRROR_PREFIX + github),
+            AppUpdateEndpoint.AUTO.manifestUrls(repo, "releases"),
+        )
+    }
 }
