@@ -1,0 +1,89 @@
+{
+  "tag_name": "3.26.34-beta.1",
+  "name": "Pre-release 3.26.34-beta.1",
+  "body": "**此版本为测试版，会存在不稳定问题。**\n### [发布页](https://t.me/materado)\n### [反馈群组](https://t.me/+Yn1_v5PZqddmMjQ1)\n\n### 下载哪个包\n\n- YueDu.MD3-3.26.34-beta.1-core-*.apk：基础包，不含本地推理运行时；云端 OCR、AI 识图/翻译可用。\n- YueDu.MD3-3.26.34-beta.1-comic-*.apk：漫画增强版，内置本地 OCR、擦字与气泡检测，体积明显更大。\n- 原 full 版用户：产品标记已从 full 改为 comic，应用内更新不会跨包升级，请手动下载一次 comic 包，之后恢复正常更新。\n\n### 更新内容\n\n* feat(update): 添加免 GitHub API 限流的更新回落机制，优化版本管理与清单处理\n\n**Full Changelog**: https://github.com/LM-Firefly/YueDu-MD3/commits/3.26.34-beta.1",
+  "prerelease": true,
+  "created_at": "2026-12-04T02:57:39Z",
+  "assets": [
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/mapping-comic.txt",
+      "content_type": "text/plain",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256598,
+      "name": "mapping-comic.txt",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256598"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/mapping-core.txt",
+      "content_type": "text/plain",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256594,
+      "name": "mapping-core.txt",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256594"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-comic-arm64-v8a.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256593,
+      "name": "YueDu.MD3-3.26.34-beta.1-comic-arm64-v8a.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256593"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-comic-armeabi-v7a.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256595,
+      "name": "YueDu.MD3-3.26.34-beta.1-comic-armeabi-v7a.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256595"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-comic-universal.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256592,
+      "name": "YueDu.MD3-3.26.34-beta.1-comic-universal.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256592"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-core-arm64-v8a.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256600,
+      "name": "YueDu.MD3-3.26.34-beta.1-core-arm64-v8a.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256600"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-core-armeabi-v7a.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256590,
+      "name": "YueDu.MD3-3.26.34-beta.1-core-armeabi-v7a.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256590"
+    },
+    {
+      "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.1/YueDu.MD3-3.26.34-beta.1-core-universal.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "created_at": "2026-12-04T03:22:10Z",
+      "download_count": 0,
+      "id": 830256591,
+      "name": "YueDu.MD3-3.26.34-beta.1-core-universal.apk",
+      "state": "uploaded",
+      "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/830256591"
+    }
+  ]
+}
