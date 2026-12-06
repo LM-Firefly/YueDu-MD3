@@ -26,7 +26,7 @@
     "hotkeys-js": "^4.1.4",
     "pinia": "^4.1.0",
     "vue": "^3.5.46",
-    "vue-router": "^5.6.0",
+    "vue-router": "^5.6.1",
     "vue3-virtual-scroll-list": "^0.2.1"
   },
   "devDependencies": {
