@@ -1,5 +1,94 @@
 [
   {
+    "tag_name": "3.26.34-beta.5",
+    "name": "Pre-release 3.26.34-beta.5",
+    "body": "**此版本为测试版，会存在不稳定问题。**\n### [发布页](https://t.me/materado)\n### [反馈群组](https://t.me/+Yn1_v5PZqddmMjQ1)\n\n### 下载哪个包\n\n- YueDu.MD3-3.26.34-beta.5-core-*.apk：基础包，不含本地推理运行时；云端 OCR、AI 识图/翻译可用。\n- YueDu.MD3-3.26.34-beta.5-comic-*.apk：漫画增强版，内置本地 OCR、擦字与气泡检测，体积明显更大。\n- 原 full 版用户：产品标记已从 full 改为 comic，应用内更新不会跨包升级，请手动下载一次 comic 包，之后恢复正常更新。\n\n### 更新内容\n\n* Bump cronet from 157.0.8103.47 to 159.0.8154.58 - Changes in the [Git log](https://chromium.googlesource.com/chromium/src/+log/157.0.8103.47..159.0.8154.58)\n\n## What's Changed\n* Bump cronet from 157.0.8103.47 to 159.0.8154.58 by @github-actions[bot] in https://github.com/LM-Firefly/YueDu-MD3/pull/308\n\n\n**Full Changelog**: https://github.com/LM-Firefly/YueDu-MD3/compare/3.26.34-beta.4...3.26.34-beta.5",
+    "prerelease": true,
+    "created_at": "2026-12-12T13:33:06Z",
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/mapping-comic.txt",
+        "content_type": "text/plain",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316885,
+        "name": "mapping-comic.txt",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316885"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/mapping-core.txt",
+        "content_type": "text/plain",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316890,
+        "name": "mapping-core.txt",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316890"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-comic-arm64-v8a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316883,
+        "name": "YueDu.MD3-3.26.34-beta.5-comic-arm64-v8a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316883"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-comic-armeabi-v7a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316893,
+        "name": "YueDu.MD3-3.26.34-beta.5-comic-armeabi-v7a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316893"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-comic-universal.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316889,
+        "name": "YueDu.MD3-3.26.34-beta.5-comic-universal.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316889"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-core-arm64-v8a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316888,
+        "name": "YueDu.MD3-3.26.34-beta.5-core-arm64-v8a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316888"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-core-armeabi-v7a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316886,
+        "name": "YueDu.MD3-3.26.34-beta.5-core-armeabi-v7a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316886"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.5/YueDu.MD3-3.26.34-beta.5-core-universal.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-12T13:56:25Z",
+        "download_count": 0,
+        "id": 870316887,
+        "name": "YueDu.MD3-3.26.34-beta.5-core-universal.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/870316887"
+      }
+    ]
+  },
+  {
     "tag_name": "3.26.34-beta.4",
     "name": "Pre-release 3.26.34-beta.4",
     "body": "**此版本为测试版，会存在不稳定问题。**\n### [发布页](https://t.me/materado)\n### [反馈群组](https://t.me/+Yn1_v5PZqddmMjQ1)\n\n### 下载哪个包\n\n- YueDu.MD3-3.26.34-beta.4-core-*.apk：基础包，不含本地推理运行时；云端 OCR、AI 识图/翻译可用。\n- YueDu.MD3-3.26.34-beta.4-comic-*.apk：漫画增强版，内置本地 OCR、擦字与气泡检测，体积明显更大。\n- 原 full 版用户：产品标记已从 full 改为 comic，应用内更新不会跨包升级，请手动下载一次 comic 包，之后恢复正常更新。\n\n### 更新内容\n\n* test(reader): cover captured function references in slider callbacks\n* fix(read-config): 兼容原版与旧版排版配置导入、补全边界校验并修复恢复刷新时序 (#2736)\n* fix(mimo): use non-stream MP3, shared MimoEndpoints routing, dynamic timeout/retry, and MiMo thinking control (#2704)\n* fix(reader): recreate liquid slider gestures when geometry changes\n* fix(reader): refresh liquid slider callbacks after brightness mode changes\n* ci(test): Robolectric 改走 Maven Central 镜像，并修正 mochi 0.4.0 的玻璃兼容测试\n* chore(ui-forks): 跟随 mochi 格式化提交，重发布 6e76e36\n* chore(ui-forks): 同步 COUI 17.0.1-alpha1 与 mochi 上游，适配输入框新 API\n* test(textfield): 测试类改名为 AppTextFieldMiuixStateTest（同时覆盖双向同步）\n* test(textfield): 覆盖 Miuix 密码遮挡与 String↔TextFieldState 双向同步\n* refactor(textfield): 去掉 Miuix 旧重载，密码遮挡改用输出变换\n* feat(textfield): Miuix 引擎改用 TextFieldState 重载\n* chore(deps): 同步 vendored Miuix 到 v0.9.5-rc05\n\n**Full Changelog**: https://github.com/LM-Firefly/YueDu-MD3/compare/3.26.34-beta.3...3.26.34-beta.4",
