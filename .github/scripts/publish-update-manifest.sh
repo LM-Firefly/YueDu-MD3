@@ -102,6 +102,32 @@ if [[ ! -f "$manifest_dir/$other_channel.json" ]]; then
     fi
   fi
 fi
+# 完整列表清单：最近 30 个发布（正式 + 测试，排除草稿）及其资产。
+# 客户端 beta/ALL 渠道直接消费它，beta.json 缺失时不再回落限流的 GitHub API。
+# 旧的 official.json / beta.json 继续保留，兼容已安装的老版本客户端。
+gh api \
+  -H "Accept: application/vnd.github+json" \
+  -H "X-GitHub-Api-Version: 2026-03-10" \
+  "repos/$GITHUB_REPOSITORY/releases?per_page=30" > "$release_list_tmp"
+jq '[.[] | select(.draft == false) | {
+  tag_name,
+  name,
+  body: (.body // ""),
+  prerelease,
+  created_at,
+  assets: [(.assets // [])[] | {
+    browser_download_url,
+    content_type,
+    created_at,
+    download_count: 0,
+    id,
+    name,
+    state,
+    url
+  }]
+}]' "$release_list_tmp" > "$manifest_dir/releases.json.tmp"
+mv "$manifest_dir/releases.json.tmp" "$manifest_dir/releases.json"
+
 rm -f "$release_tmp" "$release_list_tmp"
 
 git -C "$manifest_dir" config user.name "github-actions[bot]"

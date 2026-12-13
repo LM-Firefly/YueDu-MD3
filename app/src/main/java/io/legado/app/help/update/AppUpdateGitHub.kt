@@ -34,7 +34,7 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
             "official_version" -> AppVariant.OFFICIAL
             "beta_release_version" -> AppVariant.BETA_RELEASE
             "all_version" -> AppVariant.ALL
-            else -> AppConst.appInfo.appVariant
+            else -> AppConst.appInfo.appVariant.takeIf { it != AppVariant.UNKNOWN } ?: AppVariant.OFFICIAL
         }
 
     private val endpoint: AppUpdateEndpoint
@@ -69,15 +69,29 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
         if (!endpoint.usesGitHubApi) {
             throw NoStackTraceException("无法获取更新信息，请检查网络或更换更新源")
         }
-        return ReleaseFeed(
-            releases = getApiReleases(variant)
-                .flatMap { it.gitReleaseToAppReleaseInfo() }
-                .sortedByDescending { it.createdAt },
-            viaMirror = false
-        )
+        return try {
+            ReleaseFeed(
+                releases = getApiReleases(variant)
+                    .flatMap { it.gitReleaseToAppReleaseInfo() }
+                    .sortedByDescending { it.createdAt },
+                viaMirror = false
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (apiError: Exception) {
+            // API 限流（403/429）或出错时走免限流回落；回落也失败则抛原始 API 错误，限流提示比"获取失败"更具体。
+            val atom = AppUpdateFallback.atomReleaseFeed(repoPath, endpoint, variant)
+                ?: throw apiError
+            ReleaseFeed(atom.releases, atom.viaMirror)
+        }
     }
 
     private suspend fun getManifestReleases(variant: AppVariant): ManifestFeed? {
+        // releases.json 是含资产的完整列表（CI 发布）：beta/ALL 优先用它，不再依赖单渠道 beta 清单或限流的 GitHub API；缺失时回落旧链路。
+        if (variant == AppVariant.BETA_RELEASE || variant == AppVariant.ALL) {
+            val list = AppUpdateFallback.manifestReleaseList(repoPath, endpoint, variant)
+            if (list != null) return ManifestFeed(list.releases, list.viaMirror)
+        }
         val channels = when (variant) {
             AppVariant.OFFICIAL -> listOf("official" to false)
             AppVariant.BETA_RELEASE -> listOf("beta" to true)
@@ -87,12 +101,17 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
         val releases = mutableListOf<GithubRelease>()
         var viaMirror = false
         for ((channel, expectsPreRelease) in channels) {
-            val release = getManifestRelease(channel, expectsPreRelease) ?: return null
+            val release = getManifestRelease(channel, expectsPreRelease)
+            if (release == null) {
+                // beta 清单可能从未发布过；ALL 模式缺一份清单不应把整条清单链路判死，否则会被迫回落限流的 GitHub API。单渠道模式仍按失败处理。
+                if (variant == AppVariant.ALL) continue
+                return null
+            }
             releases += release.release
             // 只要有一份清单来自镜像，安装包也走镜像，避免清单与下载落在两条链路上。
             viaMirror = viaMirror || release.viaMirror
         }
-        return ManifestFeed(releases, viaMirror)
+        return if (releases.isEmpty()) null else ManifestFeed(releases, viaMirror)
     }
 
     private suspend fun getManifestRelease(
@@ -101,7 +120,8 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
     ): ManifestRelease? {
         for (address in endpoint.manifestUrls(repoPath, channel)) {
             val release = fetchManifest(address, expectsPreRelease) ?: continue
-            return ManifestRelease(release, address.startsWith(UPDATE_MIRROR_PREFIX))
+            // 非直连清单（反代或 CDN）命中时，安装包也走反代，避免清单能拿到、下载却卡在 github.com。
+            return ManifestRelease(release, address != githubManifestUrl(repoPath, channel))
         }
         return null
     }
@@ -169,7 +189,9 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
     suspend fun getReleaseByTag(tag: String): AppUpdate.UpdateInfo? {
         val manifestRelease = findManifestRelease(tag)
         val release = manifestRelease?.release
-            ?: (if (endpoint.usesGitHubApi) getApiReleaseByTag(tag) else null)
+            ?: (if (endpoint.usesGitHubApi) apiReleaseByTagOrNull(tag) else null)
+            // atom 直连成功说明 github.com 可达，下载沿用直链。
+            ?: (if (endpoint.usesGitHubApi) AppUpdateFallback.atomReleaseByTag(repoPath, endpoint, tag) else null)
             ?: return null
         val info = release.gitReleaseToAppReleaseInfo().firstOrNull() ?: return null
         val viaMirror = manifestRelease?.viaMirror == true
@@ -193,6 +215,15 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
             if (release.release.tagName == tag) return release
         }
         return null
+    }
+
+    private suspend fun apiReleaseByTagOrNull(tag: String): GithubRelease? = try {
+        getApiReleaseByTag(tag)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        // API 限流或出错时回落 atom；更新日志是非阻断体验，失败静默。
+        null
     }
 
     private suspend fun getApiReleaseByTag(tag: String): GithubRelease? {

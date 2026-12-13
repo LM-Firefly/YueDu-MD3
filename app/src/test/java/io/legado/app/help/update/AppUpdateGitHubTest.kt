@@ -47,6 +47,19 @@ class AppUpdateGitHubTest {
         assertEquals("获取新版本出错(500): Internal Server Error", error.message)
     }
 
+    @Test
+    fun `版本号比较覆盖正式与测试渠道`() = with(AppUpdateGitHub) {
+        assertEquals(1, "3.26.33".versionCompare("3.26.32"))
+        assertEquals(-1, "3.26.32".versionCompare("3.26.33"))
+        assertEquals(0, "3.26.33".versionCompare("3.26.33"))
+        // 同版本号的 beta 低于正式版，beta 序号按数值比较
+        assertEquals(-1, "3.26.33-beta.2".versionCompare("3.26.33"))
+        assertEquals(1, "3.26.33-beta.10".versionCompare("3.26.33-beta.9"))
+        // debug 后缀按预发布段处理：同版本号的 debug 包不提示"升级"到正式版
+        assertEquals(-1, "3.26.33_debug".versionCompare("3.26.33"))
+        assertEquals(1, "3.26.34_debug".versionCompare("3.26.33"))
+    }
+
     private fun headers(vararg namesAndValues: String): Headers {
         return Headers.Builder().apply {
             namesAndValues.asList().chunked(2).forEach { (name, value) ->
