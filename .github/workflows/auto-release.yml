@@ -44,7 +44,7 @@ jobs:
       versionL: ${{ steps.set-ver.outputs.full_version_name }}
       version: ${{ steps.set-ver.outputs.current_version }}
       build_number: ${{ steps.set-ver.outputs.build_number }}
-      commit_number: ${{ steps.set-ver.outputs.commit_number }}
+      version_code: ${{ steps.set-ver.outputs.version_code }}
       latest_tag: ${{ steps.set-ver.outputs.last_tag }}
       is_release: ${{ steps.set-ver.outputs.is_release }}
     steps:
@@ -56,8 +56,10 @@ jobs:
       - name: 计算版本号和构建号
         id: set-ver
         run: |
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          echo "Commit 总数 (Build Number): $COMMIT_COUNT"
+          # versionCode 用构建时间戳（分钟）。
+          # 时间戳只增不减，与历史深度无关；用分钟而非秒，因为秒级时间戳 2036 年前后会逼近 versionCode 上限 2100000000。
+          VERSION_CODE=$(( $(date -u +%s) / 60 ))
+          echo "VersionCode (构建时间戳分钟): $VERSION_CODE"
 
           PROPERTIES_FILE="./app/version.properties"
           if [[ ! -f "$PROPERTIES_FILE" ]]; then
@@ -141,7 +143,7 @@ jobs:
           echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
           echo "full_version_name=$FULL_VERSION_NAME" >> $GITHUB_OUTPUT
           echo "build_number=$NEW_BUILD_NUM" >> $GITHUB_OUTPUT
-          echo "commit_number=$COMMIT_COUNT" >> $GITHUB_OUTPUT
+          echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
           echo "last_tag=$LAST_TAG_FOR_LOG" >> $GITHUB_OUTPUT
           echo "is_release=$IS_RELEASE" >> $GITHUB_OUTPUT # 新s的输出标志
 
@@ -161,7 +163,7 @@ jobs:
       # 使用 prepare job 的输出
       VERSION: ${{ needs.prepare.outputs.version }}
       VERSIONL: ${{ needs.prepare.outputs.versionL }}
-      COMMIT_NUMBER_VAL: ${{ needs.prepare.outputs.commit_number }}
+      VERSION_CODE_VAL: ${{ needs.prepare.outputs.version_code }}
 
     steps:
       - uses: actions/checkout@v6
@@ -251,7 +253,7 @@ jobs:
         run: |
           echo "开始${{ env.product }}${{ env.type }}构建"
           echo "VersionName: $APP_VERSION_NAME"
-          echo "VersionCode (Commit Number): $COMMIT_NUMBER"
+          echo "VersionCode: $VERSION_CODE"
           chmod +x gradlew
           # 变体与 type 都转成驼峰，匹配 Gradle Task：appCore + Release -> assembleAppCoreRelease
           PRODUCT_CAP=$(echo ${{ env.product }} | awk '{print toupper(substr($0,1,1))substr($0,2)}')
@@ -259,7 +261,7 @@ jobs:
           # 依赖解析命中 Maven Central 限流（HTTP 429）时自动重试一次；真实编译失败不重试。
           bash scripts/run-gradle-with-retry.sh ./gradlew assemble${PRODUCT_CAP}${TYPE_CAP} --no-configuration-cache
         env:
-          COMMIT_NUMBER: ${{ env.COMMIT_NUMBER_VAL }}
+          VERSION_CODE: ${{ env.VERSION_CODE_VAL }}
           APP_VERSION_NAME: ${{ env.VERSIONL }}
 
       - name: Sign And Verify APKs

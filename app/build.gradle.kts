@@ -89,7 +89,8 @@ android {
         applicationId = "io.YueDu.MD3"
         minSdk = 26
         targetSdk = 37
-        versionCode = System.getenv("COMMIT_NUMBER")?.toInt()?.let { 10000 + it } ?: 32640
+        // CI 在 prepare 里算一次统一传入，保证同一 Release 的 core/comic 一致；本地构建用当前时间兜底，总能覆盖设备上已安装的旧包。
+        versionCode = System.getenv("VERSION_CODE")?.trim()?.toIntOrNull()?: (System.currentTimeMillis() / 60_000).toInt()
         versionName = System.getenv("APP_VERSION_NAME") ?: projectVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

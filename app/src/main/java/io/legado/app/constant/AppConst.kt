@@ -29,9 +29,7 @@ object AppConst {
     const val DEFAULT_WEBDAV_ID = -1L
 
     private const val OFFICIAL_SIGNATURE =
-        "8DACBF25EC667C9B1374DB1450C1A866C2AAA1173016E80BF6AD2F06FABDDC08"
-    private const val BETA_SIGNATURE =
-        "93A28468B0F69E8D14C8A99AB45841CEF902BBBA3761BBFEE02E67CBA801563E"
+        "BB5AF38E3FCBD1AF4A6BD129AC606C287F4161E58C9C146630186B39655F54AE"
 
     val timeFormat: FastDateFormat by lazy {
         FastDateFormat.getInstance("HH:mm")
@@ -62,9 +60,10 @@ object AppConst {
         appCtx.packageManager.getPackageInfo(appCtx.packageName, PackageManager.GET_ACTIVITIES)
             ?.let {
                 appInfo.versionName = it.versionName!!
+                // 正式与测试版共用同一发布签名，签名无法区分渠道；测试版靠 CI 版本名的 -beta.N 后缀识别。
                 appInfo.appVariant = when {
-                    isBeta -> AppVariant.BETA_RELEASE
-                    isOfficial -> AppVariant.OFFICIAL
+                    BuildConfig.DEBUG || appInfo.versionName.contains("-beta.") -> AppVariant.BETA_RELEASE
+                    sha256Signature == OFFICIAL_SIGNATURE -> AppVariant.OFFICIAL
                     else -> AppVariant.UNKNOWN
                 }
 
@@ -84,10 +83,6 @@ object AppConst {
             appCtx.packageManager.getPackageInfo(appCtx.packageName, PackageManager.GET_SIGNATURES)
         digest("SHA-256", packageInfo.signatures!![0].toByteArray()).toHexString().uppercase()
     }
-
-    private val isOfficial = sha256Signature == OFFICIAL_SIGNATURE
-
-    private val isBeta = sha256Signature == BETA_SIGNATURE || BuildConfig.DEBUG
 
     val charsets =
         arrayListOf("UTF-8", "GB2312", "GB18030", "GBK", "Unicode", "UTF-16", "UTF-16LE", "UTF-16BE", "ASCII")

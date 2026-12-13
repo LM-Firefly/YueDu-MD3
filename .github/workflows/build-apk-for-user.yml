@@ -54,6 +54,10 @@ jobs:
         run: |
           sed -i '/maven.aliyun.com/d' settings.gradle
 
+      - name: Compute version code
+        # 与正式包同一变量；debug 包独立签名，只需要在自身构建之间单调递增
+        run: echo "VERSION_CODE=$(( 10000 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_ENV"
+
       - name: Build Debug APK
         run: |
           chmod +x gradlew
@@ -62,7 +66,6 @@ jobs:
           # 依赖解析命中 Maven Central 限流（HTTP 429）时自动重试一次；真实编译失败不重试。
           bash scripts/run-gradle-with-retry.sh ./gradlew assemble${PRODUCT_CAP}Debug -PenableAbiSplits=false --no-daemon --no-configuration-cache
         env:
-          COMMIT_NUMBER: ${{ github.run_number }}
           APP_VERSION_NAME: debug-${{ github.run_number }}
 
       - name: Check Build Output
