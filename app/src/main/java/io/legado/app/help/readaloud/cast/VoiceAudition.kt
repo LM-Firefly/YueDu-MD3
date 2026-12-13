@@ -45,7 +45,8 @@ object VoiceAudition {
                     text = text,
                     output = output,
                     speechRate = config.speechRate ?: globalSpeechRate(),
-                    pitch = config.pitch ?: 1f,
+                    // 音高没配就跟随系统引擎：显式下发 1f 会覆盖系统设置里的音高滑杆
+                    pitch = config.pitch,
                 )
             }
 

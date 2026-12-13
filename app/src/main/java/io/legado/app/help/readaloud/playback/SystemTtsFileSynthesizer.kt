@@ -45,14 +45,19 @@ class SystemTtsFileSynthesizer(
      */
     private var voiceCatalog: Set<Voice>? = null
 
+    /** 这个引擎实例上显式下发过的音高；-1f = 从未下发，引擎默认音高（系统设置里的滑杆）还挂着。 */
+    private var appliedPitch = -1f
+
     suspend fun synthesize(
         engine: String,
         voiceName: String,
         text: String,
         output: File,
         speechRate: Float,
-        pitch: Float = 1f,
+        pitch: Float? = null,
     ): Boolean = mutex.withLock {
+        // setPitch 没有撤销 API：上一句为角色下发过音高、这一句要跟随系统时，只能重建引擎拿回默认值
+        if (needsPitchReset(pitch, appliedPitch)) close()
         val instance = ensureEngine(engine)
             ?: return@withLock fail(engine, voiceName, "引擎起不来（初始化失败）")
         if (voiceName.isNotBlank()) {
@@ -101,12 +106,19 @@ class SystemTtsFileSynthesizer(
                         }
                     }
                 })
-                if (instance.setSpeechRate(speechRate) == TextToSpeech.ERROR ||
-                    instance.setPitch(pitch) == TextToSpeech.ERROR
-                ) {
-                    fail(engine, voiceName, "引擎拒绝设置语速/音高")
+                if (instance.setSpeechRate(speechRate) == TextToSpeech.ERROR) {
+                    fail(engine, voiceName, "引擎拒绝设置语速")
                     continuation.resume(false)
                     return@suspendCancellableCoroutine
+                }
+                // pitch 为 null = 跟随系统：引擎默认音高就是系统设置里的「音高」，显式 setPitch(1f) 会把它覆盖掉
+                if (pitch != null) {
+                    if (instance.setPitch(pitch) == TextToSpeech.ERROR) {
+                        fail(engine, voiceName, "引擎拒绝设置音高")
+                        continuation.resume(false)
+                        return@suspendCancellableCoroutine
+                    }
+                    appliedPitch = pitch
                 }
                 val result = instance.synthesizeToFile(text, null, output, utteranceId)
                 if (result == TextToSpeech.ERROR && continuation.isActive) {
@@ -137,6 +149,7 @@ class SystemTtsFileSynthesizer(
         tts = null
         activeEngine = ""
         voiceCatalog = null
+        appliedPitch = -1f
     }
 
     /** 当前引擎的音色表，只在换引擎后重新枚举。 */
@@ -184,3 +197,11 @@ class SystemTtsFileSynthesizer(
         return instance
     }
 }
+
+/**
+ * 这一句要「不下发音高」（跟随系统）而引擎上还挂着之前显式下发过的值：setPitch 没有撤销 API，
+ * 引擎默认音高（系统设置里的滑杆）只能重建引擎拿回来。
+ * [appliedPitch] 用 -1f 哨兵表示引擎自初始化以来没被显式下发过。
+ */
+internal fun needsPitchReset(pitch: Float?, appliedPitch: Float): Boolean =
+    pitch == null && appliedPitch != -1f

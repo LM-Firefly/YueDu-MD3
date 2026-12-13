@@ -805,6 +805,8 @@ class CloudTtsViewModel(
                         ),
                         output = file,
                         speechRate = editor.speed.toFloatOrNull() ?: 1f,
+                        // 留空 = 跟随系统引擎的音高
+                        pitch = editor.pitch.takeIf { it.isNotBlank() }?.toFloatOrNull(),
                     )) { application.getString(R.string.system_tts_preview_failed) }
                 } else if (editor.engineType == ReadAloudVoice.ENGINE_HTTP) {
                     val original = voices.firstOrNull { it.id == editor.editingVoiceId }
