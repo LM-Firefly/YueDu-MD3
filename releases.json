@@ -1,5 +1,94 @@
 [
   {
+    "tag_name": "3.26.34-beta.13",
+    "name": "Pre-release 3.26.34-beta.13",
+    "body": "**此版本为测试版，会存在不稳定问题。**\n### [发布页](https://t.me/materado)\n### [反馈群组](https://t.me/+Yn1_v5PZqddmMjQ1)\n\n### 下载哪个包\n\n- YueDu.MD3-3.26.34-beta.13-core-*.apk：基础包，不含本地推理运行时；云端 OCR、AI 识图/翻译可用。\n- YueDu.MD3-3.26.34-beta.13-comic-*.apk：漫画增强版，内置本地 OCR、擦字与气泡检测，体积明显更大。\n- 原 full 版用户：产品标记已从 full 改为 comic，应用内更新不会跨包升级，请手动下载一次 comic 包，之后恢复正常更新。\n\n### 更新内容\n\n* feat(nav): 底部导航图标支持日间/夜间两套配置\n* fix: address PR review on fast scroller, sheet alive, and class preload\n* fix(theme,system-bars): onStart 校准系统深浅色时同步 latestSystemDarkTheme\n* fix(backup): 强化备份恢复边界保护、WebDAV 异常处理与启动恢复稳定性\n* fix(backup): 修复清空恢复资源边界、进度闭合、配置变更错误分类与死代码清理\n* feat(backup): 完善备份恢复全链路（分文件配置、中文清单、恢复预览与策略、WebDAV 预检反馈）\n* perf: eliminate runtime overhead across startup, scroll, and reader\n* fix(toc): 按命中路径剪枝搜索结果\n* fix(reader,system-bars): 收口视频退出与 RSS 全屏系统栏归属\n* fix(reader,system-bars): 退出阅读页或切换覆盖层后恢复状态栏图标色与系统栏状态\n\n**Full Changelog**: https://github.com/LM-Firefly/YueDu-MD3/compare/3.26.34-beta.12...3.26.34-beta.13",
+    "prerelease": true,
+    "created_at": "2026-12-27T00:32:33Z",
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/mapping-comic.txt",
+        "content_type": "text/plain",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528740,
+        "name": "mapping-comic.txt",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528740"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/mapping-core.txt",
+        "content_type": "text/plain",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528735,
+        "name": "mapping-core.txt",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528735"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-comic-arm64-v8a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528731,
+        "name": "YueDu.MD3-3.26.34-beta.13-comic-arm64-v8a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528731"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-comic-armeabi-v7a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528746,
+        "name": "YueDu.MD3-3.26.34-beta.13-comic-armeabi-v7a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528746"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-comic-universal.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528748,
+        "name": "YueDu.MD3-3.26.34-beta.13-comic-universal.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528748"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-core-arm64-v8a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528738,
+        "name": "YueDu.MD3-3.26.34-beta.13-core-arm64-v8a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528738"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-core-armeabi-v7a.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528744,
+        "name": "YueDu.MD3-3.26.34-beta.13-core-armeabi-v7a.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528744"
+      },
+      {
+        "browser_download_url": "https://github.com/LM-Firefly/YueDu-MD3/releases/download/3.26.34-beta.13/YueDu.MD3-3.26.34-beta.13-core-universal.apk",
+        "content_type": "application/vnd.android.package-archive",
+        "created_at": "2026-12-27T00:57:56Z",
+        "download_count": 0,
+        "id": 949528732,
+        "name": "YueDu.MD3-3.26.34-beta.13-core-universal.apk",
+        "state": "uploaded",
+        "url": "https://api.github.com/repos/LM-Firefly/YueDu-MD3/releases/assets/949528732"
+      }
+    ]
+  },
+  {
     "tag_name": "3.26.34-beta.12",
     "name": "Pre-release 3.26.34-beta.12",
     "body": "**此版本为测试版，会存在不稳定问题。**\n### [发布页](https://t.me/materado)\n### [反馈群组](https://t.me/+Yn1_v5PZqddmMjQ1)\n\n### 下载哪个包\n\n- YueDu.MD3-3.26.34-beta.12-core-*.apk：基础包，不含本地推理运行时；云端 OCR、AI 识图/翻译可用。\n- YueDu.MD3-3.26.34-beta.12-comic-*.apk：漫画增强版，内置本地 OCR、擦字与气泡检测，体积明显更大。\n- 原 full 版用户：产品标记已从 full 改为 comic，应用内更新不会跨包升级，请手动下载一次 comic 包，之后恢复正常更新。\n\n### 更新内容\n\n* fix(ai): prevent scroll-back flash when dragging chat history\n* fix(ai): preserve streaming handoff and report save failures\n* fix(ai): stabilize chat streaming scroll and thinking card\n* fix(ai): stabilize tool confirmation flow and notices\n* (feat) replying indicator\n* (fix) Harden AI chat run state and conversation selection\n* (fix) First frame appearing blank when returning to the reading page\n* (feat) Parallel cocurrent AiChatRunManager\n* test(reader): 补电纸书沿用日夜配色的读取断言\n* fix(ai): tolerate object context_window in model lists\n* test(reader): 更新电纸书配色单测到新契约\n* fix(reader): 精简主题刷新转发，满足阅读器 ViewModel 行数限制\n* fix(reader): 修复息屏或后台朗读后跟随系统切换深浅色不完整\n* feat(reader): 电纸书模式沿用日间/夜间阅读配色\n* fix(read-aloud): 收紧响度平衡接线，处理跨缓冲区残帧和关闭过渡\n* fix(read): avoid overwriting newer local progress after debounced upload\n* feat(read-aloud): 增加可选的播放端人声响度平衡\n\n**Full Changelog**: https://github.com/LM-Firefly/YueDu-MD3/compare/3.26.34-beta.11...3.26.34-beta.12",
