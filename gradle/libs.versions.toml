@@ -274,4 +274,4 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room = { id = "androidx.room", version.ref = "room" }
 download = "de.undercouch.download:5.7.0"
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
+version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.3"
